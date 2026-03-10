@@ -1,0 +1,35 @@
+services:
+  llamafile-server:
+    image: llamafile
+    ports:
+      - "8080:8080"   
+    networks:
+      - llm-net
+
+  anythingllm:
+    image: mintplexlabs/anythingllm:latest
+    container_name: anythingllm
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      LLM_PROVIDER: "generic-openai"
+      GENERIC_OPEN_AI_BASE_PATH: "http://127.0.0.1:8080"
+      GENERIC_OPEN_AI_MODEL_PREF: "llava-v1.5-7b"
+      GENERIC_OPEN_AI_MODEL_TOKEN_LIMIT: "2048"
+      EMBEDDING_ENGINE: "native"        # fastText CPU
+      VECTOR_DB: "lancedb"
+      STORAGE_DIR: "/app/server/storage"
+      JWT_SECRET: "change-me-please"
+      UID: "1000"
+      GID: "1000"
+    volumes:
+      - anythingllm_storage:/app/server/storage
+    networks:
+      - llm-net
+
+volumes:
+  anythingllm_storage:
+networks:
+  llm-net:
+    driver: bridge
